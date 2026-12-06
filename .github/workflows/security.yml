@@ -56,7 +56,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: github/codeql-action/init@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
@@ -78,7 +78,7 @@ jobs:
           .\Build-Installer.ps1
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
-      - uses: github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:${{ matrix.language }}
           output: sarif
@@ -135,7 +135,7 @@ jobs:
           output-filename: devskim.sarif
           ignore-globs: '**/.git/**,**/bin/**,**/obj/**,**/dist/**,**/.vs/**'
 
-      - uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: always() && vars.CODE_SECURITY == 'true'
         with:
           sarif_file: sarif
@@ -194,7 +194,7 @@ jobs:
           GITLEAKS_ENABLE_COMMENTS: false
 
       # Checks candidate secrets against their services; fails on live or unverifiable ones.
-      - uses: trufflesecurity/trufflehog@31ce31ee1abbcc7dc8eee5764c17121c3044c8b2 # v3.99.7
+      - uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
         with:
           version: 3.99.7
           extra_args: --results=verified,unknown
@@ -214,7 +214,7 @@ jobs:
       - run: mkdir -p sarif
 
       - name: OSV-Scanner
-        uses: google/osv-scanner-action/osv-scanner-action@b1d267aea5211fa648d9d442fa64b90dbdcbdd36 # v2.7.0
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
         continue-on-error: true   # exits non-zero on any vulnerability; the check below applies the threshold
         with:
           scan-args: |-
@@ -233,7 +233,7 @@ jobs:
           format: sarif
           output: sarif/trivy.sarif
 
-      - uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: always() && vars.CODE_SECURITY == 'true'
         with:
           sarif_file: sarif
@@ -260,7 +260,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: moderate
           show-openssf-scorecard: true
@@ -283,7 +283,7 @@ jobs:
             rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
 
       # Fails on any finding.
-      - uses: zizmorcore/zizmor-action@53290badfa369cb0bf7ad16342cb62c2fa47ac7b # v0.8.0
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
           advanced-security: false
           persona: regular
@@ -319,7 +319,7 @@ jobs:
       - name: SBOM (SPDX)
         id: sbom-spdx
         continue-on-error: true
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: build
           format: spdx-json
@@ -333,7 +333,7 @@ jobs:
 
       - name: SBOM (SPDX), retry
         if: steps.sbom-spdx.outcome == 'failure'
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: build
           format: spdx-json
@@ -344,7 +344,7 @@ jobs:
       - name: SBOM (CycloneDX)
         id: sbom-cdx
         continue-on-error: true
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: build
           format: cyclonedx-json
@@ -358,7 +358,7 @@ jobs:
 
       - name: SBOM (CycloneDX), retry
         if: steps.sbom-cdx.outcome == 'failure'
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: build
           format: cyclonedx-json
@@ -369,7 +369,7 @@ jobs:
       - name: Grype
         id: grype
         continue-on-error: true
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           sbom: sbom.spdx.json
           fail-build: false
@@ -382,14 +382,14 @@ jobs:
 
       - name: Grype, retry
         if: steps.grype.outcome == 'failure'
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           sbom: sbom.spdx.json
           fail-build: false
           output-format: sarif
           output-file: sarif/grype.sarif
 
-      - uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: always() && vars.CODE_SECURITY == 'true'
         with:
           sarif_file: sarif
@@ -439,7 +439,7 @@ jobs:
           persist-credentials: false
 
       # publish_results stays off: the repository is private.
-      - uses: ossf/scorecard-action@fa7117db83c52d787ae5a89f350999701505d78e # v2.5.0
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
         if: env.HAS_TOKEN == 'true'
         with:
           results_file: scorecard.sarif
@@ -447,7 +447,7 @@ jobs:
           publish_results: false
           repo_token: ${{ secrets.SCORECARD_TOKEN }}
 
-      - uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: env.HAS_TOKEN == 'true' && vars.CODE_SECURITY == 'true'
         with:
           sarif_file: scorecard.sarif
